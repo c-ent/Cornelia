@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@import "./components.css" layer(components);
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Newsreader', Georgia, Cambria, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --color-cn-bg: #FBF9F4;
+    --color-cn-surface: #F5F2EA;
+    --color-cn-card: #FFFFFF;
+    --color-cn-border: rgba(20, 32, 26, 0.08);
+    --color-cn-forest: #12211B;
+    --color-cn-green-800: #17382B;
+    --color-cn-green-700: #1F4D3C;
+    --color-cn-green-600: #28634D;
+    --color-cn-green-500: #3E8268;
+    --color-cn-green-100: #E5EFE9;
+    --color-cn-ochre: #9A8438;
+    --color-cn-terracotta: #B35237;
+    --color-cn-amber: #8E5B13;
+    --color-cn-danger: #B0362B;
+}
+
+@layer base {
+    html,
+    body {
+        background-color: var(--cn-bg);
+        color: var(--cn-text);
+        font-family: var(--cn-font-sans);
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+        color: var(--cn-green-700);
+        text-decoration: none;
+        transition: color var(--cn-transition);
+    }
+
+    a:hover {
+        color: var(--cn-green-800);
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}

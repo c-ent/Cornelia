@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
 use Illuminate\Http\Request;
 use Illuminate\View\View; //!added
 
@@ -24,16 +25,24 @@ class HomeController extends Controller
      */
     public function index(): View
     {
+        $totalBooks = Book::count();
+        $availableCopies = (int) Book::where('copies', '>', 0)->sum('copies');
+        $featuredBooks = Book::orderByDesc('copies')
+            ->orderBy('title')
+            ->take(6)
+            ->get();
+
+        $data = [
+            'totalBooks' => $totalBooks,
+            'availableCopies' => $availableCopies,
+            'featuredBooks' => $featuredBooks,
+        ];
 
         if (auth()->check()) {
-            $user = auth()->user();
-            $role = $user->role->name;
-            return view('welcome')->with('role', $role);
-        } else {
-            // Handle the case when the user is not authenticated
-            return view('welcome'); // You can return a different view or message for unauthenticated users
+            $data['role'] = auth()->user()->role->name;
         }
 
+        return view('welcome', $data);
     } 
 
      /**

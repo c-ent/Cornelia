@@ -1,66 +1,74 @@
 @extends('layouts.app')
-
+@section('title', 'Add Book — Cornelia')
+@section('crumb', 'Book Inventory / Add Book')
 
 @section('content')
-<form action=" {{ route('book.store') }}" method="post">
-    @csrf
-    <div>
-        <label for="name"> Book Title</label>
-        <input type="text" name="title">
-    </div>
-    <div>
-        <label for="author">Book Author</label>
-        <input type="text" name="author">
-    </div>
-    <div>
-        <label for="description">Description</label>
-        <input type="text" name="description">
-    </div>
-    <div>
-        <label for="isbn">ISBN</label>
-        <input type="number" name="isbn">
-    </div>
-    <div>
-        <label for="copies">Number of copies</label>
-        <input type="number" name="copies">
-    </div>
+<div class="mb-3">
+    <a href="{{ route('book.manage') }}" wire:navigate class="group cn-btn cn-btn-secondary cn-btn-sm cn-btn-pill">
+        <span>Back to Inventory</span>
+        <span class="cn-btn-circle"><i class="ph-light ph-arrow-left" aria-hidden="true"></i></span>
+    </a>
+</div>
 
-    <div></div>
-        <input type="submit" value="Submit">
-    </div>
-</form>
-
-
-@if ($errors->has('title'))
+<div class="cn-page-header">
     <div>
-        {{ $errors->first('email') }}
+        <h1 class="cn-page-title">Add New Book</h1>
+        <p class="cn-page-subtitle">Enter bibliographic details and initial shelf copy count.</p>
     </div>
-@endif
+</div>
 
+<section class="cn-card cn-form-card">
+    <form action="{{ route('book.store') }}" method="POST">
+        @csrf
+        <div class="cn-form-grid">
+            <div class="cn-field-full">
+                <label for="title" class="cn-label">Book Title</label>
+                <input id="title" type="text" name="title" value="{{ old('title') }}" class="cn-input" placeholder="e.g. The Pragmatic Programmer" required>
+                @error('title')
+                    <span class="cn-field-error">{{ $message }}</span>
+                @enderror
+            </div>
 
-@if ($errors->has('author'))
-    <div>
-        {{ $errors->first('author') }}
-    </div>
-@endif
+            <div class="cn-field-full">
+                <label for="author" class="cn-label">Author</label>
+                <input id="author" type="text" name="author" value="{{ old('author') }}" class="cn-input" placeholder="e.g. Andrew Hunt, David Thomas" required>
+                @error('author')
+                    <span class="cn-field-error">{{ $message }}</span>
+                @enderror
+            </div>
 
-@if ($errors->has('description'))
-    <div>
-        {{ $errors->first('description') }}
-    </div>
-@endif
+            <div class="cn-field-full">
+                <label for="description" class="cn-label">Description</label>
+                <textarea id="description" name="description" rows="3" class="cn-textarea" placeholder="Brief synopsis or edition notes" required>{{ old('description') }}</textarea>
+                @error('description')
+                    <span class="cn-field-error">{{ $message }}</span>
+                @enderror
+            </div>
 
-@if ($errors->has('isbn'))
-    <div>
-        {{ $errors->first('isbn') }}
-    </div>
-@endif
+            <div>
+                <label for="isbn" class="cn-label">ISBN</label>
+                <input id="isbn" type="number" name="isbn" value="{{ old('isbn') }}" class="cn-input tabular-nums" placeholder="9780135957059" required>
+                @error('isbn')
+                    <span class="cn-field-error">{{ $message }}</span>
+                @enderror
+            </div>
 
-@if ($errors->has('copies'))
-    <div>
-        {{ $errors->first('copies') }}
-    </div>
-@endif
+            <div>
+                <label for="copies" class="cn-label">Number of Copies</label>
+                <input id="copies" type="number" min="0" name="copies" value="{{ old('copies', 1) }}" class="cn-input tabular-nums" required>
+                @error('copies')
+                    <span class="cn-field-error">{{ $message }}</span>
+                @enderror
+            </div>
+        </div>
 
-
+        <div class="cn-form-actions">
+            <button type="submit" class="group cn-btn cn-btn-primary cn-btn-pill">
+                <span>Save Book</span>
+                <span class="cn-btn-circle"><i class="ph-light ph-check" aria-hidden="true"></i></span>
+            </button>
+            <a href="{{ route('book.manage') }}" class="cn-btn cn-btn-secondary">Cancel</a>
+        </div>
+    </form>
+</section>
 @endsection

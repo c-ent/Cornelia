@@ -2,11 +2,11 @@
 
 This is library app. Staff can add books and users. Everyone else can borrow a book, return it, and look up what they still have out.
 
-It runs on Laravel 10, PHP 8.1, and MySQL. The pages are Blade templates.
+It runs on Laravel 13, PHP 8.3+, and MySQL. The pages are Blade templates.
 
 ## Run it
 
-You need PHP 8.1, Composer, MySQL, and Node.
+You need PHP 8.3+, Composer, MySQL, and Node.
 
 ```bash
 git clone https://github.com/c-ent/Cornelia.git
@@ -22,15 +22,12 @@ Create a MySQL database named `librarysys` (that is the name in `.env.example`),
 
 ```bash
 php artisan key:generate
-php artisan migrate
-php artisan db:seed --class=roles
-php artisan db:seed --class=UsersTableSeeder
-php artisan db:seed
+php artisan migrate --seed
 npm run dev
 php artisan serve
 ```
 
-Seed roles before users. `php artisan db:seed` only adds the sample books.
+`php artisan migrate --seed` (or `php artisan db:seed`) seeds roles, sample users, and sample books in order.
 
 Open http://localhost:8000.
 

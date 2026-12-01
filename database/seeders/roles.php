@@ -1,10 +1,9 @@
 <?php
 
 namespace Database\Seeders;
-use Illuminate\Support\Facades\DB;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class roles extends Seeder
 {
@@ -13,19 +12,14 @@ class roles extends Seeder
      */
     public function run(): void
     {
-        DB::table('roles')->insert([
-            'id' => '1',
-            'name' => 'superadmin',
-        ]);
-        
-        DB::table('roles')->insert([
-            'id' => '2',
-            'name' => 'admin',
-        ]);
+        $roles = [
+            ['id' => 1, 'name' => 'superadmin'],
+            ['id' => 2, 'name' => 'admin'],
+            ['id' => 3, 'name' => 'user'],
+        ];
 
-        DB::table('roles')->insert([
-            'id' => '3',
-            'name' => 'user',
-        ]);
+        foreach ($roles as $role) {
+            DB::table('roles')->updateOrInsert(['id' => $role['id']], $role);
+        }
     }
 }

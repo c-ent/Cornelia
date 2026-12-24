@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Exceptions\LoanRefused;
 use App\Models\Book;
 use App\Models\BorrowHistory;
 use App\Models\User;
@@ -48,7 +49,7 @@ class BorrowHistoryManager extends Component
 
     public function sortBy(string $field): void
     {
-        $allowed = ['id', 'borrow_date', 'return_date', 'borrow_status'];
+        $allowed = ['id', 'borrow_date', 'return_date'];
         if (! in_array($field, $allowed, true)) {
             return;
         }
@@ -88,79 +89,29 @@ class BorrowHistoryManager extends Component
             'return_date' => ['nullable', 'date'],
         ]);
 
-        $newStatus = ! empty($validated['return_date']) ? 'Returned' : 'Borrowed';
-        $book = Book::findOrFail($validated['book_id']);
+        $loan = $this->editingId ? BorrowHistory::findOrFail($this->editingId) : new BorrowHistory();
+        $loan->fill(['return_date' => $validated['return_date'] ?: null] + $validated);
 
-        if ($this->editingId) {
-            $record = BorrowHistory::findOrFail($this->editingId);
-            $oldStatus = $record->borrow_status;
-
-            if ($oldStatus !== $newStatus) {
-                if ($newStatus === 'Borrowed' && $book->copies <= 0) {
-                    $this->feedbackType = 'error';
-                    $this->feedbackMessage = 'No available copies of the selected book.';
-                    $this->showFormModal = false;
-                    return;
-                }
-                if ($newStatus === 'Returned') {
-                    $book->increment('copies');
-                } else {
-                    $book->decrement('copies');
-                }
-            }
-
-            $record->update([
-                'user_id' => $validated['user_id'],
-                'book_id' => $validated['book_id'],
-                'borrow_date' => $validated['borrow_date'],
-                'return_date' => $validated['return_date'] ?: null,
-                'borrow_status' => $newStatus,
-            ]);
-
-            $this->feedbackType = 'success';
-            $this->feedbackMessage = 'Borrow record updated successfully.';
-        } else {
-            if ($newStatus === 'Borrowed' && $book->copies <= 0) {
-                $this->feedbackType = 'error';
-                $this->feedbackMessage = 'No available copies of the selected book.';
-                $this->showFormModal = false;
-                return;
-            }
-
-            if ($newStatus === 'Borrowed') {
-                $book->decrement('copies');
-            }
-
-            BorrowHistory::create([
-                'user_id' => $validated['user_id'],
-                'book_id' => $validated['book_id'],
-                'borrow_date' => $validated['borrow_date'],
-                'return_date' => $validated['return_date'] ?: null,
-                'borrow_status' => $newStatus,
-            ]);
-
-            $this->feedbackType = 'success';
-            $this->feedbackMessage = 'Borrow record created successfully.';
+        try {
+            $loan->saveWithinStock();
+        } catch (LoanRefused $e) {
+            $this->feedbackType = 'error';
+            $this->feedbackMessage = $e->getMessage();
+            $this->showFormModal = false;
+            return;
         }
 
+        $this->feedbackType = 'success';
+        $this->feedbackMessage = $this->editingId ? 'Borrow record updated successfully.' : 'Borrow record created successfully.';
         $this->showFormModal = false;
         $this->resetForm();
     }
 
     public function markReturned(int $id): void
     {
-        $record = BorrowHistory::with('book')->findOrFail($id);
-        if ($record->borrow_status === 'Returned' && ! empty($record->return_date)) {
+        $record = BorrowHistory::findOrFail($id);
+        if (! $record->markReturned()) {
             return;
-        }
-
-        $record->update([
-            'return_date' => now()->toDateString(),
-            'borrow_status' => 'Returned',
-        ]);
-
-        if ($record->book) {
-            $record->book->increment('copies');
         }
 
         $this->feedbackType = 'success';
@@ -203,13 +154,9 @@ class BorrowHistoryManager extends Component
         $query = BorrowHistory::with(['user', 'book']);
 
         if ($this->statusFilter === 'borrowed') {
-            $query->where(function ($q) {
-                $q->where('borrow_status', 'Borrowed')->orWhereNull('return_date');
-            });
+            $query->active();
         } elseif ($this->statusFilter === 'returned') {
-            $query->where(function ($q) {
-                $q->where('borrow_status', 'Returned')->orWhereNotNull('return_date');
-            });
+            $query->returned();
         }
 
         if ($this->search !== '') {
@@ -227,7 +174,7 @@ class BorrowHistoryManager extends Component
             'records' => $records,
             'totalCount' => BorrowHistory::count(),
             'allUsers' => User::orderBy('name')->get(['id', 'name', 'email']),
-            'allBooks' => Book::orderBy('title')->get(['id', 'title', 'copies']),
+            'allBooks' => Book::withCount('activeLoans')->orderBy('title')->get(),
         ]);
     }
 }

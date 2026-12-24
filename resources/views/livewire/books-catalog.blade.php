@@ -45,7 +45,7 @@
                 <div class="cn-book-grid" wire:loading.class="opacity-60 transition-opacity">
                     @foreach ($books as $book)
                         @php
-                            $isAvailable = (int) $book->copies > 0;
+                            $isAvailable = $book->available > 0;
                             $variant = $book->id % 6;
                         @endphp
                         <a
@@ -59,7 +59,7 @@
                                     <div class="cn-book-edition-top">
                                         <span class="cn-book-edition-id tabular-nums">#{{ str_pad((string) $book->id, 3, '0', STR_PAD_LEFT) }}</span>
                                         <span class="cn-badge {{ $isAvailable ? 'cn-badge-success' : 'cn-badge-neutral' }}">
-                                            {{ $isAvailable ? $book->copies . ' left' : 'Out' }}
+                                            {{ $isAvailable ? $book->available . ' left' : 'Out' }}
                                         </span>
                                     </div>
                                     <div class="cn-book-edition-title">{{ $book->title }}</div>

@@ -23,22 +23,13 @@ class UserBorrowHistory extends Component
         $loan = BorrowHistory::with('book')
             ->where('id', $borrowId)
             ->where('user_id', auth()->id())
-            ->where('borrow_status', 'Borrowed')
+            ->active()
             ->first();
 
-        if (! $loan) {
+        if (! $loan?->markReturned()) {
             $this->feedbackType = 'error';
             $this->feedbackMessage = 'Active loan not found.';
             return;
-        }
-
-        $loan->update([
-            'return_date' => now(),
-            'borrow_status' => 'Returned',
-        ]);
-
-        if ($loan->book) {
-            $loan->book->increment('copies');
         }
 
         $this->feedbackType = 'success';
@@ -60,12 +51,12 @@ class UserBorrowHistory extends Component
         }
 
         $borrowedBooks = (clone $baseQuery)
-            ->where('borrow_status', 'Borrowed')
+            ->active()
             ->latest('id')
             ->get();
 
         $returnedBooks = (clone $baseQuery)
-            ->where('borrow_status', 'Returned')
+            ->returned()
             ->latest('id')
             ->get();
 

@@ -188,7 +188,7 @@
                                 <div class="grid gap-3">
                                     @foreach ($previewBooks as $book)
                                         @php
-                                            $isAvailable = (int) $book->copies > 0;
+                                            $isAvailable = $book->available > 0;
                                             $variant = $book->id % 6;
                                         @endphp
                                         <a
@@ -211,7 +211,7 @@
                                                 </div>
                                             </div>
                                             <span class="cn-badge shrink-0 {{ $isAvailable ? 'cn-badge-success' : 'cn-badge-neutral' }}">
-                                                {{ $isAvailable ? $book->copies . ' left' : 'Out' }}
+                                                {{ $isAvailable ? $book->available . ' left' : 'Out' }}
                                             </span>
                                         </a>
                                     @endforeach
@@ -262,7 +262,7 @@
                     <div class="cn-book-grid" data-reveal data-reveal-delay="1">
                         @foreach ($featuredBooks as $book)
                             @php
-                                $isAvailable = (int) $book->copies > 0;
+                                $isAvailable = $book->available > 0;
                                 $variant = $book->id % 6;
                             @endphp
                             <a
@@ -275,7 +275,7 @@
                                         <div class="cn-book-edition-top">
                                             <span class="cn-book-edition-id tabular-nums">#{{ str_pad((string) $book->id, 3, '0', STR_PAD_LEFT) }}</span>
                                             <span class="cn-badge {{ $isAvailable ? 'cn-badge-success' : 'cn-badge-neutral' }}">
-                                                {{ $isAvailable ? $book->copies . ' left' : 'Out' }}
+                                                {{ $isAvailable ? $book->available . ' left' : 'Out' }}
                                             </span>
                                         </div>
                                         <div class="cn-book-edition-title">{{ $book->title }}</div>
@@ -335,7 +335,7 @@
                         </div>
                         <h3 class="font-serif text-[1.35rem] font-semibold text-[#FBF9F4]">Borrow in one click</h3>
                         <p class="mt-2.5 text-[0.92rem] leading-relaxed text-[#C8D6CE]">
-                            Confirm a loan from the book detail view; remaining shelf copies decrement immediately.
+                            Confirm a loan from the book detail view; the available count updates immediately.
                         </p>
                     </div>
 

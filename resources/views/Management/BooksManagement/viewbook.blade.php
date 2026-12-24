@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $isAvailable = (int) $book->copies > 0;
+    $isAvailable = $book->available > 0;
     $variant = $book->id % 6;
 @endphp
 
@@ -20,20 +20,6 @@
         <h1 class="cn-page-title">{{ $book->title }}</h1>
         <p class="cn-page-subtitle">by {{ $book->author }}</p>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-        <a href="{{ route('book.edit', $book->id) }}" class="group cn-btn cn-btn-primary cn-btn-pill">
-            <span>Edit Book</span>
-            <span class="cn-btn-circle"><i class="ph-light ph-pencil-simple" aria-hidden="true"></i></span>
-        </a>
-        <form action="{{ route('book.delete', $book->id) }}" method="POST" class="inline-flex" x-data x-on:submit.prevent="if (confirm('Delete &quot;{{ addslashes($book->title) }}&quot; from the catalog?')) $el.submit()">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="cn-btn cn-btn-return">
-                <i class="ph-light ph-trash" aria-hidden="true"></i>
-                <span>Delete</span>
-            </button>
-        </form>
-    </div>
 </div>
 
 <section class="cn-card">
@@ -43,7 +29,7 @@
                 <div class="cn-book-edition-top">
                     <span class="cn-book-edition-id tabular-nums">#{{ str_pad((string) $book->id, 3, '0', STR_PAD_LEFT) }}</span>
                     <span class="cn-badge {{ $isAvailable ? 'cn-badge-success' : 'cn-badge-neutral' }}">
-                        {{ $isAvailable ? $book->copies . ' left' : 'Out' }}
+                        {{ $isAvailable ? $book->available . ' left' : 'Out' }}
                     </span>
                 </div>
                 <div class="cn-book-edition-title" style="font-size: 1.25rem;">{{ $book->title }}</div>
@@ -63,7 +49,7 @@
                 </div>
                 <div class="cn-detail-item">
                     <div class="cn-detail-label">Copies in Stock</div>
-                    <div class="cn-detail-value tabular-nums">{{ $book->copies }}</div>
+                    <div class="cn-detail-value tabular-nums">{{ $book->available }} of {{ $book->copies }} available</div>
                 </div>
             </div>
 

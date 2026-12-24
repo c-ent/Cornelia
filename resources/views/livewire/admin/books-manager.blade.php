@@ -67,7 +67,7 @@
                                 <th wire:click="sortBy('author')" class="cursor-pointer select-none">Author @if($sortField === 'author') <i class="ph-light ph-caret-{{ $sortDirection === 'asc' ? 'up' : 'down' }} text-xs"></i> @endif</th>
                                 <th>Description</th>
                                 <th wire:click="sortBy('isbn')" class="cursor-pointer select-none">ISBN @if($sortField === 'isbn') <i class="ph-light ph-caret-{{ $sortDirection === 'asc' ? 'up' : 'down' }} text-xs"></i> @endif</th>
-                                <th wire:click="sortBy('copies')" class="cursor-pointer select-none">Copies @if($sortField === 'copies') <i class="ph-light ph-caret-{{ $sortDirection === 'asc' ? 'up' : 'down' }} text-xs"></i> @endif</th>
+                                <th wire:click="sortBy('copies')" class="cursor-pointer select-none">Available / owned @if($sortField === 'copies') <i class="ph-light ph-caret-{{ $sortDirection === 'asc' ? 'up' : 'down' }} text-xs"></i> @endif</th>
                                 <th class="text-right">Actions</th>
                             </tr>
                         </thead>
@@ -80,8 +80,8 @@
                                     <td class="cn-cell-truncate text-[var(--cn-text-secondary)]" title="{{ $book->description }}">{{ $book->description }}</td>
                                     <td class="font-mono text-xs tabular-nums">{{ $book->isbn }}</td>
                                     <td>
-                                        <span class="cn-badge tabular-nums {{ (int) $book->copies > 0 ? 'cn-badge-success' : 'cn-badge-danger' }}">
-                                            {{ $book->copies }}
+                                        <span class="cn-badge tabular-nums {{ $book->available > 0 ? 'cn-badge-success' : 'cn-badge-danger' }}">
+                                            {{ $book->available }} / {{ $book->copies }}
                                         </span>
                                     </td>
                                     <td class="text-right">
@@ -149,7 +149,7 @@
                             @error('isbn') <span class="cn-field-error">{{ $message }}</span> @enderror
                         </div>
                         <div>
-                            <label for="bookCopies" class="cn-label">Copies</label>
+                            <label for="bookCopies" class="cn-label">Copies owned</label>
                             <input id="bookCopies" type="number" min="0" wire:model="copies" class="cn-input tabular-nums" required>
                             @error('copies') <span class="cn-field-error">{{ $message }}</span> @enderror
                         </div>

@@ -19,20 +19,6 @@
         <h1 class="cn-page-title">{{ $user->name }}</h1>
         <p class="cn-page-subtitle">{{ $user->email }}</p>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-        <a href="{{ route('user.edit', $user->id) }}" class="group cn-btn cn-btn-primary cn-btn-pill">
-            <span>Edit User</span>
-            <span class="cn-btn-circle"><i class="ph-light ph-pencil-simple" aria-hidden="true"></i></span>
-        </a>
-        <form action="{{ route('user.delete', $user->id) }}" method="POST" class="inline-flex" x-data x-on:submit.prevent="if (confirm('Delete user &quot;{{ addslashes($user->name) }}&quot;?')) $el.submit()">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="cn-btn cn-btn-return">
-                <i class="ph-light ph-trash" aria-hidden="true"></i>
-                <span>Delete</span>
-            </button>
-        </form>
-    </div>
 </div>
 
 <section class="cn-card">

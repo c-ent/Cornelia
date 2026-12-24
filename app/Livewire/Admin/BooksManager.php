@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Book;
+use App\Models\BorrowHistory;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -73,7 +74,8 @@ class BooksManager extends Component
             'author' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'isbn' => ['required', 'integer'],
-            'copies' => ['required', 'integer', 'min:0'],
+            // Cannot own fewer copies than are out on loan.
+            'copies' => ['required', 'integer', 'min:'.($this->editingBookId ? BorrowHistory::active()->where('book_id', $this->editingBookId)->count() : 0)],
         ]);
 
         if ($this->editingBookId) {
@@ -126,7 +128,7 @@ class BooksManager extends Component
 
     public function render()
     {
-        $query = Book::query();
+        $query = Book::withCount('activeLoans');
 
         if ($this->search !== '') {
             $term = '%' . trim($this->search) . '%';

@@ -31,7 +31,7 @@ class BooksCatalog extends Component
 
     public function render()
     {
-        $query = Book::query();
+        $query = Book::withCount('activeLoans');
 
         if ($this->search !== '') {
             $term = '%' . trim($this->search) . '%';
@@ -43,9 +43,9 @@ class BooksCatalog extends Component
         }
 
         if ($this->availability === 'available') {
-            $query->where('copies', '>', 0);
+            $query->inStock();
         } elseif ($this->availability === 'unavailable') {
-            $query->where('copies', '<=', 0);
+            $query->outOfStock();
         }
 
         $totalCount = Book::count();

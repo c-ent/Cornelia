@@ -58,13 +58,13 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('book.manage') }}" wire:navigate class="cn-admin-nav-link {{ in_array($currentRoute, ['book.manage', 'book.details', 'book.create', 'book.edit']) ? 'active' : '' }}">
+                    <a href="{{ route('book.manage') }}" wire:navigate class="cn-admin-nav-link {{ in_array($currentRoute, ['book.manage', 'book.details']) ? 'active' : '' }}">
                         <i class="ph-light ph-books" aria-hidden="true"></i>
                         <span>Book Inventory</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('bbh.manage') }}" wire:navigate class="cn-admin-nav-link {{ in_array($currentRoute, ['bbh.manage', 'bbh.details', 'bbh.create', 'bbh.edit']) ? 'active' : '' }}">
+                    <a href="{{ route('bbh.manage') }}" wire:navigate class="cn-admin-nav-link {{ in_array($currentRoute, ['bbh.manage', 'bbh.details']) ? 'active' : '' }}">
                         <i class="ph-light ph-calendar-blank" aria-hidden="true"></i>
                         <span>Borrow Records</span>
                     </a>

@@ -1,62 +1,22 @@
 @extends('layouts.app')
-@section('title', 'Admin Dashboard — Cornelia')
-@section('crumb', 'Admin / Analytics & Overview')
+@section('title', ($isSuper ? 'Super Admin' : 'Admin') . ' Dashboard — Cornelia')
+@section('crumb', ($isSuper ? 'Super Admin' : 'Admin') . ' / Analytics & Overview')
 
 @section('content')
-@php
-    $totalBooks = \App\Models\Book::count();
-    $availableCopies = \App\Models\Book::sum('copies');
-    $outOfStockCount = \App\Models\Book::where('copies', '<=', 0)->count();
-
-    $totalLoans = \App\Models\BorrowHistory::count();
-    $activeBorrows = \App\Models\BorrowHistory::where('borrow_status', 'Borrowed')->orWhereNull('return_date')->count();
-    $returnedCount = max(0, $totalLoans - $activeBorrows);
-    $returnRate = $totalLoans > 0 ? round(($returnedCount / $totalLoans) * 100) : 0;
-
-    $memberCount = \App\Models\User::where('role_id', 3)->count();
-    $activeBorrowers = \App\Models\BorrowHistory::whereNull('return_date')->distinct('user_id')->count('user_id');
-
-    $lowStockBooks = \App\Models\Book::where('copies', '<=', 2)->orderBy('copies')->take(5)->get();
-    $recentRecords = \App\Models\BorrowHistory::with(['user', 'book'])->latest('id')->take(6)->get();
-
-    $days = collect(range(13, 0))->map(fn ($i) => \Carbon\Carbon::today()->subDays($i));
-    $allRecentHistory = \App\Models\BorrowHistory::where('borrow_date', '>=', \Carbon\Carbon::today()->subDays(13)->toDateString())
-        ->orWhere('return_date', '>=', \Carbon\Carbon::today()->subDays(13)->toDateString())
-        ->get(['borrow_date', 'return_date']);
-
-    $chartLabels = $days->map(fn ($d) => $d->format('M j'))->values();
-    $borrowedSeries = $days->map(function ($d) use ($allRecentHistory) {
-        $dateStr = $d->toDateString();
-        return $allRecentHistory->filter(fn ($r) => str_starts_with((string) $r->borrow_date, $dateStr))->count();
-    })->values();
-    $returnedSeries = $days->map(function ($d) use ($allRecentHistory) {
-        $dateStr = $d->toDateString();
-        return $allRecentHistory->filter(fn ($r) => $r->return_date && str_starts_with((string) $r->return_date, $dateStr))->count();
-    })->values();
-
-    $topBooks = \App\Models\BorrowHistory::selectRaw('book_id, COUNT(*) as borrow_count')
-        ->groupBy('book_id')
-        ->orderByDesc('borrow_count')
-        ->with('book')
-        ->take(5)
-        ->get();
-    $maxBorrowCount = max(1, (int) ($topBooks->first()->borrow_count ?? 1));
-@endphp
-
 <div class="cn-page-header" data-reveal>
     <div>
-        <span class="cn-eyebrow">Admin Overview</span>
+        <span class="cn-eyebrow">{{ $isSuper ? 'Super Admin' : 'Admin' }} Overview</span>
         <h1 class="cn-page-title">Welcome back, {{ auth()->user()->name }}</h1>
-        <p class="cn-page-subtitle">Manage book inventory, member accounts, and daily circulation trends.</p>
+        <p class="cn-page-subtitle">{{ $isSuper ? 'Library overview across catalog inventory, circulation trends, and member accounts.' : 'Manage book inventory, member accounts, and daily circulation trends.' }}</p>
     </div>
     <div class="flex flex-wrap gap-3">
-        <a href="{{ route('book.create') }}" class="group cn-btn cn-btn-primary cn-btn-pill">
+        <a href="{{ route('book.manage') }}" class="group cn-btn cn-btn-primary cn-btn-pill">
             <span>Add Book</span>
             <span class="cn-btn-circle"><i class="ph-light ph-plus" aria-hidden="true"></i></span>
         </a>
-        <a href="{{ route('bbh.create') }}" class="group cn-btn cn-btn-secondary cn-btn-pill">
-            <span>Record Borrow</span>
-            <span class="cn-btn-circle"><i class="ph-light ph-book-bookmark" aria-hidden="true"></i></span>
+        <a href="{{ $isSuper ? route('user.manage') : route('bbh.manage') }}" class="group cn-btn cn-btn-secondary cn-btn-pill">
+            <span>{{ $isSuper ? 'Add User' : 'Record Borrow' }}</span>
+            <span class="cn-btn-circle"><i class="ph-light {{ $isSuper ? 'ph-user-plus' : 'ph-book-bookmark' }}" aria-hidden="true"></i></span>
         </a>
     </div>
 </div>
@@ -95,9 +55,9 @@
     <div class="cn-stat-card">
         <div class="cn-stat-core">
             <div>
-                <p class="cn-stat-label">Library Members</p>
+                <p class="cn-stat-label">{{ $isSuper ? 'Registered Users' : 'Library Members' }}</p>
                 <p class="cn-stat-value">{{ $memberCount }}</p>
-                <p class="cn-stat-hint">Active reader accounts</p>
+                <p class="cn-stat-hint">{{ $isSuper ? 'All roles included' : 'Active reader accounts' }}</p>
             </div>
             <span class="cn-stat-icon cn-stat-icon--sage" aria-hidden="true"><i class="ph-light ph-users"></i></span>
         </div>
@@ -246,13 +206,13 @@
                 @else
                     <div class="flex flex-col gap-2.5">
                         @foreach ($lowStockBooks as $lowBook)
-                            <a href="{{ route('book.edit', $lowBook->id) }}" class="cn-detail-item flex items-center justify-between gap-2 no-underline">
+                            <a href="{{ route('book.manage') }}" class="cn-detail-item flex items-center justify-between gap-2 no-underline">
                                 <div class="min-w-0">
                                     <div class="truncate text-sm font-semibold text-[var(--cn-text)]">{{ $lowBook->title }}</div>
                                     <div class="text-xs text-[var(--cn-text-muted)]">{{ $lowBook->author }}</div>
                                 </div>
-                                <span class="cn-badge tabular-nums {{ (int) $lowBook->copies === 0 ? 'cn-badge-danger' : 'cn-badge-warning' }}">
-                                    {{ $lowBook->copies }} left
+                                <span class="cn-badge tabular-nums {{ $lowBook->available === 0 ? 'cn-badge-danger' : 'cn-badge-warning' }}">
+                                    {{ $lowBook->available }} left
                                 </span>
                             </a>
                         @endforeach

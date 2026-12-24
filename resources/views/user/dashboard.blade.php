@@ -14,7 +14,7 @@
         ->whereNotNull('return_date')
         ->count();
     $totalUserLoans = $activeLoans->count() + $returnedCount;
-    $availableBooks = \App\Models\Book::where('copies', '>', 0)->count();
+    $availableBooks = \App\Models\Book::inStock()->count();
     $limit = max(1, (int) ($user->borrowing_limit ?? 10));
     $usagePct = min(100, round(($activeLoans->count() / $limit) * 100));
 
@@ -137,7 +137,7 @@
                                         <td class="text-[var(--cn-text-secondary)]">{{ $loan->book->author ?? '—' }}</td>
                                         <td class="font-mono text-xs tabular-nums">{{ $loan->borrow_date }}</td>
                                         <td class="text-right">
-                                            <form method="POST" action="{{ route('book.return', ['bookId' => $loan->book->id, 'borrowedId' => $loan->id]) }}" class="inline">
+                                            <form method="POST" action="{{ route('book.return', $loan) }}" class="inline">
                                                 @csrf
                                                 <button type="submit" class="cn-btn-return">
                                                     <i class="ph-light ph-arrow-u-up-left" aria-hidden="true"></i>

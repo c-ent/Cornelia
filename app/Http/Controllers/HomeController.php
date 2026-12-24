@@ -26,8 +26,8 @@ class HomeController extends Controller
     public function index(): View
     {
         $totalBooks = Book::count();
-        $availableCopies = (int) Book::where('copies', '>', 0)->sum('copies');
-        $featuredBooks = Book::orderByDesc('copies')
+        $availableCopies = Book::totalAvailable();
+        $featuredBooks = Book::withCount('activeLoans')->mostAvailable()
             ->orderBy('title')
             ->take(6)
             ->get();
@@ -45,22 +45,6 @@ class HomeController extends Controller
         return view('welcome', $data);
     } 
 
-     /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Contracts\Support\Renderable
-     */
-
-     public function superadminHome(): View
-     {
-         return view('superadmin.dashboard');
-     }
-
-    public function adminHome(): View
-    {
-        return view('admin.dashboard');
-    }
-  
     /**
      * Show the application dashboard.
      *

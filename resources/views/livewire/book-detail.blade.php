@@ -1,6 +1,7 @@
 <div>
     @php
-        $isAvailable = (int) $book->copies > 0;
+        $available = $book->available;
+        $isAvailable = $available > 0;
         $variant = $book->id % 6;
     @endphp
 
@@ -37,7 +38,7 @@
                         <div class="cn-book-edition-top">
                             <span class="cn-book-edition-id tabular-nums">#{{ str_pad((string) $book->id, 3, '0', STR_PAD_LEFT) }}</span>
                             <span class="cn-badge {{ $isAvailable ? 'cn-badge-success' : 'cn-badge-neutral' }}">
-                                {{ $isAvailable ? $book->copies . ' left' : 'Out' }}
+                                {{ $isAvailable ? $available . ' left' : 'Out' }}
                             </span>
                         </div>
                         <div class="cn-book-edition-title text-[1.45rem]">{{ $book->title }}</div>
@@ -48,7 +49,7 @@
                 <div class="md:col-span-8 lg:col-span-9">
                     <div class="mb-3 flex flex-wrap items-center gap-2">
                         <span class="cn-badge {{ $isAvailable ? 'cn-badge-success' : 'cn-badge-danger' }}">
-                            {{ $isAvailable ? $book->copies . ' ' . ($book->copies == 1 ? 'copy' : 'copies') . ' available' : 'Out of stock' }}
+                            {{ $isAvailable ? $available . ' ' . ($available === 1 ? 'copy' : 'copies') . ' available' : 'Out of stock' }}
                         </span>
                         <span class="cn-badge cn-badge-neutral font-mono tabular-nums">ISBN {{ $book->isbn }}</span>
                     </div>
@@ -72,7 +73,7 @@
                         </div>
                         <div class="cn-detail-item">
                             <div class="cn-detail-label">Available Copies</div>
-                            <div class="cn-detail-value tabular-nums">{{ $book->copies }}</div>
+                            <div class="cn-detail-value tabular-nums">{{ $available }}</div>
                         </div>
                     </div>
 

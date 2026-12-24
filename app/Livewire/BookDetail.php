@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Exceptions\LoanRefused;
 use App\Models\Book;
 use App\Models\BorrowHistory;
 use Livewire\Component;
@@ -19,38 +20,14 @@ class BookDetail extends Component
 
     public function borrow(): void
     {
-        $this->book->refresh();
-
-        if ($this->book->copies <= 0) {
+        try {
+            BorrowHistory::lend(auth()->user(), $this->book);
+            $this->feedbackType = 'success';
+            $this->feedbackMessage = 'Book borrowed successfully.';
+        } catch (LoanRefused $e) {
             $this->feedbackType = 'error';
-            $this->feedbackMessage = 'No available copies of the selected book.';
-            return;
+            $this->feedbackMessage = $e->getMessage();
         }
-
-        $user = auth()->user();
-        $activeCount = BorrowHistory::where('user_id', $user->id)
-            ->where('borrow_status', 'Borrowed')
-            ->count();
-
-        if ($activeCount >= (int) $user->borrowing_limit) {
-            $this->feedbackType = 'error';
-            $this->feedbackMessage = 'You have reached the maximum number of books that can be borrowed.';
-            return;
-        }
-
-        BorrowHistory::create([
-            'user_id' => $user->id,
-            'book_id' => $this->book->id,
-            'borrow_date' => now(),
-            'return_date' => null,
-            'borrow_status' => 'Borrowed',
-        ]);
-
-        $this->book->decrement('copies');
-        $this->book->refresh();
-
-        $this->feedbackType = 'success';
-        $this->feedbackMessage = 'Book borrowed successfully.';
     }
 
     public function returnLoan(int $borrowId): void
@@ -58,22 +35,14 @@ class BookDetail extends Component
         $loan = BorrowHistory::where('id', $borrowId)
             ->where('user_id', auth()->id())
             ->where('book_id', $this->book->id)
-            ->where('borrow_status', 'Borrowed')
+            ->active()
             ->first();
 
-        if (! $loan) {
+        if (! $loan?->markReturned()) {
             $this->feedbackType = 'error';
             $this->feedbackMessage = 'Active borrow record not found.';
             return;
         }
-
-        $loan->update([
-            'return_date' => now(),
-            'borrow_status' => 'Returned',
-        ]);
-
-        $this->book->increment('copies');
-        $this->book->refresh();
 
         $this->feedbackType = 'success';
         $this->feedbackMessage = 'Book returned successfully.';
@@ -83,7 +52,7 @@ class BookDetail extends Component
     {
         $activeUserLoans = BorrowHistory::where('user_id', auth()->id())
             ->where('book_id', $this->book->id)
-            ->where('borrow_status', 'Borrowed')
+            ->active()
             ->latest('id')
             ->get();
 

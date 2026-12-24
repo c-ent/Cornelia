@@ -6,7 +6,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Middleware\CheckRole;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\SuperAdmin\SuperAdminDashboardController;
+use App\Http\Controllers\StaffDashboardController;
 use App\Http\Controllers\Management\UserManagementController;
 use App\Http\Controllers\Management\BooksController;
 use App\Http\Controllers\Management\BorrowHistoryController;
@@ -44,12 +44,12 @@ Route::middleware(['auth'])->group(function () {
 
 // Routes for Superadmins
 Route::middleware(['auth', 'CheckRole:superadmin'])->group(function () {
-    Route::get('/superadmin', [SuperAdminDashboardController::class, 'index'])->name('superadmin.home');
+    Route::get('/superadmin', StaffDashboardController::class)->name('superadmin.home');
 });
 
 // Routes for Admins
 Route::middleware(['auth', 'CheckRole:admin'])->group(function () {
-    Route::get('/admin', [HomeController::class, 'adminHome'])->name('admin.home');
+    Route::get('/admin', StaffDashboardController::class)->name('admin.home');
 });
 
 // Routes for Users
@@ -57,53 +57,24 @@ Route::middleware(['auth', 'CheckRole:user'])->group(function () {
     Route::get('/user', [HomeController::class, 'userHome'])->name('user.home');
 });
 
-//MANAGE USERS
+// Management. Creating, editing and deleting happen in the Livewire managers on the list pages.
 Route::middleware(['auth', 'CheckRole:admin,superadmin'])->group(function () {
-    Route::get('/manage/users', [UserManagementController::class, 'users'])->name('user.manage'); //ManageUsersDashboard
-    Route::get('/view/user/{id}', [UserManagementController::class, 'details'])->name('user.details'); //ViewUser
-    Route::get('/create/user/', [UserManagementController::class, 'create'])->name('user.create'); //Create
-    Route::get('/edit/user/{id}', [UserManagementController::class, 'edit'])->name('user.edit'); //Edit
-    Route::post('/store/user/', [UserManagementController::class, 'store'])->name('user.store');//StoreCreateduser
-    Route::post('/update/user/{id}', [UserManagementController::class, 'update'])->name('user.update');//UpdateEditedUser
-    Route::delete('/delete/user/{id}', [UserManagementController::class, 'delete'])->name('user.delete');//Delete
-});
+    Route::view('/manage/users', 'Management.Usermanagement.users')->name('user.manage');
+    Route::get('/view/user/{id}', [UserManagementController::class, 'details'])->name('user.details');
 
+    Route::view('/manage/books', 'Management.BooksManagement.books')->name('book.manage');
+    Route::get('/view/book/{id}', [BooksController::class, 'details'])->name('book.details');
 
-//MANAGE Books
-Route::middleware(['auth', 'CheckRole:admin,superadmin'])->group(function () {
-    Route::get('/manage/books', [BooksController::class, 'books'])->name('book.manage'); //ManageBooksDashboard
-    Route::get('/view/book/{id}', [BooksController::class, 'details'])->name('book.details'); //View
-    Route::get('/create/book/', [BooksController::class, 'create'])->name('book.create'); //Create
-    Route::get('/edit/book/{id}', [BooksController::class, 'edit'])->name('book.edit'); //Edit
-    Route::post('/store/book/', [BooksController::class, 'store'])->name('book.store');//StoreCreatedBook
-    Route::post('/update/book/{id}', [BooksController::class, 'update'])->name('book.update');//UpdateEditedBook
-    Route::delete('/delete/book/{id}', [BooksController::class, 'delete'])->name('book.delete');//Delete
-});
-
-//MANAGE Books BorrowHistory
-Route::middleware(['auth', 'CheckRole:admin,superadmin'])->group(function () {
-    Route::get('/manage/bbh', [BorrowHistoryController::class, 'borrowhistory'])->name('bbh.manage'); //ManageBooksDashboard
-    // Route::get('/book/{id}', [BorrowHistoryController::class, 'viewBook'])->name('book.view'); //View
-    Route::get('/manage/borrowed', [BorrowHistoryController::class, 'allborrowedBooks'])->name('bbh.borrowed');
-    Route::get('/manage/returned', [BorrowHistoryController::class, 'allreturnedBooks'])->name('bbh.returned');
-
-    Route::get('/view/bbh/{id}', [BorrowHistoryController::class, 'details'])->name('bbh.details'); //View
-    Route::get('/create/bbh/', [BorrowHistoryController::class, 'create'])->name('bbh.create'); //Create
-    Route::get('/edit/bbh/{id}', [BorrowHistoryController::class, 'edit'])->name('bbh.edit'); //Edit
-    Route::post('/store/bbh/', [BorrowHistoryController::class, 'store'])->name('bbh.store');//StoreCreatedBook
-    Route::post('/update/bbh/{id}', [BorrowHistoryController::class, 'update'])->name('bbh.update');//UpdateEditedBook
-    Route::delete('/delete/bbh/{id}', [BorrowHistoryController::class, 'delete'])->name('bbh.delete');//Delete
+    Route::view('/manage/bbh', 'Management.BorrowHistoryManagement.bbh')->name('bbh.manage');
+    Route::view('/manage/borrowed', 'Management.BorrowHistoryManagement.bbh-borrowed')->name('bbh.borrowed');
+    Route::view('/manage/returned', 'Management.BorrowHistoryManagement.bbh-returned')->name('bbh.returned');
+    Route::get('/view/bbh/{id}', [BorrowHistoryController::class, 'details'])->name('bbh.details');
 });
 
 // Borrowing and Returning Books
 Route::middleware(['auth', 'CheckRole:superadmin,admin,user'])->group(function () {
-    Route::get('/books', [BorrowHistoryController::class, 'books'])->name('books'); //ManageBooksDashboard
+    Route::view('/books', 'Management.Books.books')->name('books');
     Route::get('/book/{id}', [BorrowHistoryController::class, 'viewBook'])->name('book.view'); //View
-    Route::get('/books/borrowhistory', [BorrowHistoryController::class, 'userbbh'])->name('borrow.history'); //ManageBooksDashboard
-    Route::post('/borrow/book/{id}', [BorrowHistoryController::class, 'borrowBook'])->name('book.borrow'); // Borrow
-    Route::post('/books/{bookId}/return/{borrowedId}', [BorrowHistoryController::class, 'returnBook'])->name('book.return'); // Return
+    Route::view('/books/borrowhistory', 'Management.Books.borrowinghistory')->name('borrow.history');
+    Route::post('/books/return/{loan}', [BorrowHistoryController::class, 'returnBook'])->name('book.return');
 });
-
-
-
-

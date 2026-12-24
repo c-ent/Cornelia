@@ -66,14 +66,14 @@
                                 <th>Book</th>
                                 <th wire:click="sortBy('borrow_date')" class="cursor-pointer select-none">Borrowed @if($sortField === 'borrow_date') <i class="ph-light ph-caret-{{ $sortDirection === 'asc' ? 'up' : 'down' }} text-xs"></i> @endif</th>
                                 <th wire:click="sortBy('return_date')" class="cursor-pointer select-none">Returned @if($sortField === 'return_date') <i class="ph-light ph-caret-{{ $sortDirection === 'asc' ? 'up' : 'down' }} text-xs"></i> @endif</th>
-                                <th wire:click="sortBy('borrow_status')" class="cursor-pointer select-none">Status @if($sortField === 'borrow_status') <i class="ph-light ph-caret-{{ $sortDirection === 'asc' ? 'up' : 'down' }} text-xs"></i> @endif</th>
+                                <th>Status</th>
                                 <th class="text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($records as $record)
                                 @php
-                                    $isReturned = strtolower((string) $record->borrow_status) === 'returned' || !empty($record->return_date);
+                                    $isReturned = ! empty($record->return_date);
                                 @endphp
                                 <tr wire:key="bbh-record-{{ $record->id }}">
                                     <td class="font-mono text-xs font-medium tabular-nums">#{{ $record->id }}</td>
@@ -154,7 +154,7 @@
                         <select id="bbhBook" wire:model="book_id" class="cn-select" required>
                             <option value="">Select a book...</option>
                             @foreach ($allBooks as $b)
-                                <option value="{{ $b->id }}">{{ $b->title }} ({{ $b->copies }} left)</option>
+                                <option value="{{ $b->id }}">{{ $b->title }} ({{ $b->available }} left)</option>
                             @endforeach
                         </select>
                         @error('book_id') <span class="cn-field-error">{{ $message }}</span> @enderror

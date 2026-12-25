@@ -31,9 +31,11 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::middleware(['guest'])->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::get('/register', [RegisterController::class, 'showRegisterForm'])->name('register');
-    //post
-    Route::post('/login', [LoginController::class, 'login']);
-    Route::post('/register', [RegisterController::class, 'register']);
+    // Five attempts a minute per visitor, to slow password guessing and bulk sign-ups.
+    Route::middleware('throttle:5,1')->group(function () {
+        Route::post('/login', [LoginController::class, 'login']);
+        Route::post('/register', [RegisterController::class, 'register']);
+    });
 });
 
 //Routes for authenticated users

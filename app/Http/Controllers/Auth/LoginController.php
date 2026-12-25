@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\User;
 
 
 class LoginController extends Controller
@@ -40,11 +39,9 @@ class LoginController extends Controller
             }
         }
 
-        $errorField = User::where('email', $credentials['email'])->exists() ? 'password' : 'email';
-
+        // One message for both cases, so the form doesn't reveal which emails are registered.
         return back()->withErrors([
-            $errorField => $errorField === 'password' ? 'The password is incorrect.' : 'The provided credentials do not match our records.',
-    
+            'email' => 'The provided credentials do not match our records.',
         ])->onlyInput('email');
         
     }

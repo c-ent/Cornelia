@@ -50,17 +50,4 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class);
     }
-
-    // public function hasRole($role)
-    // {
-    // return $this->role_id === $role;
-    // }
-    
-    
-    // protected function type(): Attribute
-    // {
-    //     return new Attribute(
-    //         get: fn ($value) =>  ["user", "admin"][$value],
-    //     );
-    // }
 }
